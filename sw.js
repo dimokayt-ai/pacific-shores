@@ -1,0 +1,24 @@
+const CACHE="pacific-shores-pages-4122cfec8091", FILES=["/pacific-shores/grain.svg","/pacific-shores/icon.svg","/index.html","/pacific-shores/print.svg","/pacific-shores/audio/city.mp3","/pacific-shores/audio/coffee.mp3","/pacific-shores/audio/hall.mp3","/pacific-shores/audio/kick.mp3","/pacific-shores/audio/lead.mp3","/pacific-shores/audio/night.mp3","/pacific-shores/audio/orbit.mp3","/pacific-shores/audio/pier.mp3","/pacific-shores/audio/sand.mp3","/pacific-shores/audio/sunset.mp3","/pacific-shores/audio/surf.mp3","/pacific-shores/audio/wings.mp3","/pacific-shores/assets/anton-latin-400-normal-CT-xMXpU.woff2","/pacific-shores/assets/caveat-cyrillic-600-normal-DnIq5Oyd.woff2","/pacific-shores/assets/caveat-cyrillic-ext-600-normal-2cD4pdek.woff2","/pacific-shores/assets/caveat-extra-600-normal-BuICIPkn.woff2","/pacific-shores/assets/caveat-latin-600-normal-CBzWxhLK.woff2","/pacific-shores/assets/caveat-latin-ext-600-normal-D5sr1LNU.woff2","/pacific-shores/assets/index-CKGE9rCi.css","/pacific-shores/assets/index-DgBGKoG4.js","/pacific-shores/assets/manrope-cyrillic-wght-normal-CxyjsQmI.woff2","/pacific-shores/assets/manrope-extra-wght-normal-3zZWPSWo.woff2","/pacific-shores/assets/manrope-greek-wght-normal-v5EedjdI.woff2","/pacific-shores/assets/manrope-latin-ext-wght-normal-pZew50i2.woff2","/pacific-shores/assets/manrope-latin-wght-normal-DJf-PKTH.woff2","/pacific-shores/assets/manrope-vietnamese-wght-normal-DbIfQeFN.woff2","/pacific-shores/assets/oswald-cyrillic-500-normal-C9kALnaX.woff2","/pacific-shores/assets/oswald-cyrillic-ext-500-normal-DM4fVK-H.woff2","/pacific-shores/assets/oswald-latin-500-normal-BE_mNq0d.woff2","/pacific-shores/assets/oswald-latin-ext-500-normal-CgVT9dYj.woff2","/pacific-shores/assets/yellowtail-latin-400-normal--rntaYMB.woff2","/pacific-shores/art/0.webp","/pacific-shores/art/1.webp","/pacific-shores/art/10.webp","/pacific-shores/art/11.webp","/pacific-shores/art/12.webp","/pacific-shores/art/13.webp","/pacific-shores/art/14.webp","/pacific-shores/art/15.webp","/pacific-shores/art/16.webp","/pacific-shores/art/17.webp","/pacific-shores/art/18.webp","/pacific-shores/art/19.webp","/pacific-shores/art/2.webp","/pacific-shores/art/20.webp","/pacific-shores/art/21.webp","/pacific-shores/art/22.webp","/pacific-shores/art/23.webp","/pacific-shores/art/24.webp","/pacific-shores/art/25.webp","/pacific-shores/art/26.webp","/pacific-shores/art/27.webp","/pacific-shores/art/3.webp","/pacific-shores/art/4.webp","/pacific-shores/art/5.webp","/pacific-shores/art/6.webp","/pacific-shores/art/7.webp","/pacific-shores/art/8.webp","/pacific-shores/art/9.webp","/pacific-shores/art/map.webp","/pacific-shores/art/menu.webp","/pacific-shores/art/p0.webp","/pacific-shores/art/p1.webp","/pacific-shores/art/p10.webp","/pacific-shores/art/p11.webp","/pacific-shores/art/p12.webp","/pacific-shores/art/p13.webp","/pacific-shores/art/p14.webp","/pacific-shores/art/p15.webp","/pacific-shores/art/p16.webp","/pacific-shores/art/p17.webp","/pacific-shores/art/p18.webp","/pacific-shores/art/p19.webp","/pacific-shores/art/p2.webp","/pacific-shores/art/p20.webp","/pacific-shores/art/p21.webp","/pacific-shores/art/p22.webp","/pacific-shores/art/p23.webp","/pacific-shores/art/p24.webp","/pacific-shores/art/p25.webp","/pacific-shores/art/p26.webp","/pacific-shores/art/p27.webp","/pacific-shores/art/p28.webp","/pacific-shores/art/p29.webp","/pacific-shores/art/p3.webp","/pacific-shores/art/p4.webp","/pacific-shores/art/p5.webp","/pacific-shores/art/p6.webp","/pacific-shores/art/p7.webp","/pacific-shores/art/p8.webp","/pacific-shores/art/p9.webp"];
+self.addEventListener('install', e=>e.waitUntil((async()=>{
+ const c=await caches.open(CACHE)
+ await c.addAll(FILES.map(path=>new Request(path,{cache:'reload'})))
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key!==CACHE&&key.startsWith(CACHE.slice(0,-12)))await caches.delete(key)
+ await self.clients.claim()
+})()))
+self.addEventListener('fetch',e=>{
+ const req=e.request,u=new URL(req.url)
+ if(!u.pathname.startsWith('/pacific-shores/')||u.origin!==self.location.origin||req.method!=='GET')return
+ e.respondWith((async()=>{
+ const c=await caches.open(CACHE),path=u.pathname==='/pacific-shores/'?'/pacific-shores/index.html':u.pathname
+ const cached=await c.match(path)
+ if(!cached)return fetch(req)
+ const range=req.headers.get('range')?.match(/^bytes=(\d+)-(\d*)$/)
+ if(!range)return cached
+ const data=await cached.blob(),start=Number(range[1]),end=range[2]?Math.min(+range[2],data.size-1):data.size-1
+ if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+data.size}})
+ return new Response(data.slice(start,end+1),{status:206,headers:{'Content-Length':String(end-start+1),'Content-Type':data.type,'Accept-Ranges':'bytes','Content-Range':'bytes '+start+'-'+end+'/'+data.size}})
+ })())
+})
